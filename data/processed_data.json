@@ -1,0 +1,35 @@
+{
+    "total_reviews": 500,
+    "sentiment_breakdown": {
+        "positive": 432,
+        "negative": 52,
+        "neutral": 16
+    },
+    "latest_negative_reviews": [
+        {
+            "id": 35,
+            "text": "Fast response",
+            "sentiment": "negative"
+        },
+        {
+            "id": 42,
+            "text": "Ok baik",
+            "sentiment": "negative"
+        },
+        {
+            "id": 46,
+            "text": "Masa udh pake bubble bolong kecewa sih bngt",
+            "sentiment": "negative"
+        },
+        {
+            "id": 57,
+            "text": "Pengiriman Ok Packing Ok Respon Chat Ok",
+            "sentiment": "negative"
+        },
+        {
+            "id": 76,
+            "text": "beli mie ini barengan dgn beli sabun tp transaksi berbeda, yg paketan sabun gk ada bau yg paketan ini bau pewangi yg wanginya gk sama dgn sabun yg saya beli, duhhh... saya angin2in dan jemur mudah2n baunya bs hilang, mana byk lg",
+            "sentiment": "negative"
+        }
+    ]
+}

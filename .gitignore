@@ -1,0 +1,17 @@
+# Python ignores
+ai_pipeline/.venv/
+ai_pipeline/__pycache__/
+*.pyc
+
+# Golang ignores
+backend/side-quest-sentiment
+backend/*.exe
+backend/*.out
+
+# Data ignores (opsional)
+# Jika file tokopedia.csv terlalu besar (>50MB), hilangkan tanda pagar di bawah ini
+# data/tokopedia.csv
+
+# OS generated files
+.DS_Store
+Thumbs.db

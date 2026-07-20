@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sentiment Analysis Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body class="bg-slate-900 text-slate-100 font-sans min-h-screen p-8">
+    <div class="max-w-6xl mx-auto">
+      <header class="mb-8 border-b border-slate-700 pb-4">
+        <h1 class="text-3xl font-bold text-white">
+          Review Sentiment Dashboard
+        </h1>
+        <p class="text-slate-400 text-sm mt-1">
+          Real-time e-commerce customer feedback analysis
+        </p>
+      </header>
+
+      <!-- Score Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div
+          class="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg"
+        >
+          <h3 class="text-slate-400 text-sm font-medium">Total Reviews</h3>
+          <p class="text-3xl font-bold text-white mt-2" id="total-reviews">0</p>
+        </div>
+        <div
+          class="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg"
+        >
+          <h3 class="text-slate-400 text-sm font-medium">Positive</h3>
+          <p
+            class="text-3xl font-bold text-emerald-400 mt-2"
+            id="total-positive"
+          >
+            0
+          </p>
+        </div>
+        <div
+          class="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg"
+        >
+          <h3 class="text-slate-400 text-sm font-medium">Neutral</h3>
+          <p class="text-3xl font-bold text-slate-400 mt-2" id="total-neutral">
+            0
+          </p>
+        </div>
+        <div
+          class="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg"
+        >
+          <h3 class="text-slate-400 text-sm font-medium">Negative</h3>
+          <p class="text-3xl font-bold text-rose-500 mt-2" id="total-negative">
+            0
+          </p>
+        </div>
+      </div>
+
+      <!-- Main Content Area -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Chart Section -->
+        <div
+          class="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg col-span-1 flex flex-col items-center justify-center"
+        >
+          <h3 class="text-white text-lg font-semibold mb-4 w-full text-left">
+            Sentiment Distribution
+          </h3>
+          <div class="w-full max-w-[250px]">
+            <canvas id="sentimentChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Latest Negative Reviews Section -->
+        <div
+          class="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg col-span-1 md:col-span-2"
+        >
+          <h3 class="text-white text-lg font-semibold mb-4 flex items-center">
+            <span class="w-2 h-2 rounded-full bg-rose-500 mr-2"></span>
+            Attention Required: Latest Negative Reviews
+          </h3>
+          <div class="space-y-4" id="negative-reviews-list">
+            <p class="text-slate-400 text-sm italic">Loading reviews...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Fetch API ke backend Golang kita
+      fetch("/api/summary")
+        .then((response) => response.json())
+        .then((data) => {
+          // 1. Update Score Cards
+          document.getElementById("total-reviews").innerText =
+            data.total_reviews;
+          document.getElementById("total-positive").innerText =
+            data.sentiment_breakdown.positive;
+          document.getElementById("total-negative").innerText =
+            data.sentiment_breakdown.negative;
+          document.getElementById("total-neutral").innerText =
+            data.sentiment_breakdown.neutral;
+
+          // 2. Render Chart.js
+          const ctx = document
+            .getElementById("sentimentChart")
+            .getContext("2d");
+          new Chart(ctx, {
+            type: "doughnut",
+            data: {
+              labels: ["Positive", "Negative", "Neutral"],
+              datasets: [
+                {
+                  data: [
+                    data.sentiment_breakdown.positive,
+                    data.sentiment_breakdown.negative,
+                    data.sentiment_breakdown.neutral,
+                  ],
+                  backgroundColor: [
+                    "#34d399", // emerald-400
+                    "#f43f5e", // rose-500
+                    "#94a3b8", // slate-400
+                  ],
+                  borderWidth: 0,
+                  hoverOffset: 4,
+                },
+              ],
+            },
+            options: {
+              plugins: {
+                legend: {
+                  position: "bottom",
+                  labels: { color: "#cbd5e1" }, // slate-300
+                },
+              },
+              cutout: "70%",
+            },
+          });
+
+          // 3. Render Latest Negative Reviews
+          const reviewListContainer = document.getElementById(
+            "negative-reviews-list",
+          );
+          reviewListContainer.innerHTML = ""; // Bersihkan loading text
+
+          if (
+            data.latest_negative_reviews &&
+            data.latest_negative_reviews.length > 0
+          ) {
+            data.latest_negative_reviews.forEach((review) => {
+              const reviewEl = document.createElement("div");
+              reviewEl.className =
+                "bg-slate-900 p-4 rounded-lg border border-slate-700/50";
+              reviewEl.innerHTML = `
+                            <p class="text-slate-200 text-sm">"${review.text}"</p>
+                            <p class="text-slate-500 text-xs mt-2 font-mono">ID: ${review.id}</p>
+                        `;
+              reviewListContainer.appendChild(reviewEl);
+            });
+          } else {
+            reviewListContainer.innerHTML =
+              '<p class="text-emerald-400 text-sm">Tidak ada ulasan negatif terbaru. Kerja bagus!</p>';
+          }
+        })
+        .catch((error) => {
+          console.error("Error fetching data:", error);
+          document.getElementById("negative-reviews-list").innerHTML =
+            '<p class="text-rose-500 text-sm">Gagal memuat data dari server.</p>';
+        });
+    </script>
+  </body>
+</html>
